@@ -42,7 +42,7 @@ button{font:700 20px system-ui,sans-serif;min-height:52px;padding:10px 34px;bord
 {
 let g;const cv=document.getElementById('c'),$=i=>document.getElementById(i);
 const AYAR=[
-['sinir','Selektöre sinirlenen','Selektör yakınca inat edip yol vermeyenler',0,100,5,35,'%'],
+['sinir','Selektöre sinirlenen','Selektör ya da kornaya inat edip yol vermeyenler',0,100,5,25,'%'],
 ['cevap','Kamyoncu yolu söyler','Kornaya basınca doğru bilgi verme ihtimali',0,100,5,70,'%'],
 ['gicik','Gıcık sürücü','Sen çıkınca gaza basan yeşil araba (İstanbul)',0,100,5,45,'%'],
 ['kamyon','Kamyon','Görüşü kapatan kamyon oranı (İstanbul)',0,80,5,30,'%'],
@@ -236,6 +236,7 @@ if(l.abla)return ablaDe(l,'s');if(l.sapka)return de(l,'Selektör yapma, gözüm 
 if(l.kizgin)return de(l,'Yak yak, akün bitsin');yolVer(l);de(l,'Tamam, çekiliyorum')}
 function kornaUc(l){const k=S.sag.find(a=>a.at>0&&a.y>S.y&&a.y-S.y<380);if(k){k.at=-1;k.rol='';de(k,k.riza?'Kornanı sevsinler!':'Tamam tamam, geç!');S.puan+=15;return bilgi('Kıramadı! +15')}if(!l||l.y-l.u/2-S.y>430)return bilgi('Düüüt!');
 if(l.abla)return ablaDe(l,'k');if(l.sapka){l.kk=(l.kk||0)+1;if(l.kk>1&&yolVer(l))return de(l,'Tamam evladım, tamam');return de(l,'Kulağım duymuyor evladım')}
+if(!l.kizgin&&l.h>0){l.asabi??=sans('sinir');if(!l.asabi&&yolVer(l))return de(l,sec(['Tamam tamam, geç!','Duydum, çekiliyorum']))}
 if(l.kizgin&&yolVer(l)){S.puan+=10;return de(l,'Tamam be, bağırma!')}de(l,l.h>0?sec(['Ne basıyorsun?','Selektörün mü bozuk?']):sec(['Kornan güzelmiş, kaça aldın?','Bas bas, pilin bitsin']))}
 const IPUCU={araya:['Yanına bakmadan geçtin','Şerit değiştirmeden önce yanındaki araca bak.'],kirdi:['Önüne kırdı!','Yandaki turuncu sinyal verince kornaya bas ya da o şeritten kaç.'],isgal:['Sol şeridi işgal ettin','Sağ şerit boşsa tuşu bırak, sağa dön.'],radar:['Radara yakalandın','Radar tabelasını görünce tuşu bırak, sağ şeride geç.'],ambulans:['Ambulansa yol vermedin','Siren çalınca bulunduğun şeridi boşalt.'],bariyer:['Yol çalışmasına girdin!','Kapalı şeridi tabeladan oku, bariyerden önce geç.'],sure:['','Sağda kamyona takılınca sola çık. Soldaki yavaşsa selektör yak.']};
 function etapBitti(){oyun=false;tusGoster(false);basili=false;motorSes();const n=S.etap,d=(denemeler[dk(n)]||0)+1,esY=yildiz[n]||0,yY=S.oto?0:1+(S.say>=S.hedefS+1&&!S.gecildim?1+(S.hak>2?1:0):0),spN=S.oto?0:spHesap(),spK=S.oto?0:Math.max(0,spN-(spEn[n]||0));if(spK){sp+=spK;spEn[n]=spN}if(!S.oto){S.puan+=Math.round(S.puan*kb('defter')/100);yildiz[n]=Math.max(esY,yY);denemeler[dk(n)]=0;kartKaydet()}if(etapNo===n)etapNo=n+1;toplam+=puanFark();S.islenen=S.puan;if(S.oto)rekorO=Math.max(rekorO,S.puan);else{rekor=Math.max(rekor,S.puan);hurda=0}etapKaydet();S.gecildi=1;cal('bolge');
@@ -356,6 +357,7 @@ S.ucan.push({a,t:0,yon:S.x>.5?-1:1,x:S.kar.includes(a)||S.x>.5?SOL:SAG});S.korum
 if(navigator.vibrate)navigator.vibrate(120);bilgi(tp?'Tampon kurtardı!':S.hak===1?'Son kalbin!':'Kaza! '+S.hak+' kalp kaldı')}
 function gecildin(){S.sabir=1;S.seri=0;S.arkd=260;cal('arka');cal('kil');if(S.len){S.puan=Math.max(0,S.puan-15);S.gecildim++;S.hedefS++}else S.hak--;S.gecen={d:-76,t:0,soz:sec(['Ehliyeti kasaptan mı aldın?','Uyuma aslanım!','Park yeri mi arıyorsun?','Selam söyle kamyona!','Emekliye sor, o bile geçer!'])};S.sars=S.len?0:.35;if(S.hak<=0)bitir('bekle');else if(S.len)bilgi('Seni geçtiler! Hedef +1 araç')}
 const de=(a,t,n=1.5)=>{a.laf=t;a.konus=n};
+function yolIste(l){if(l.kenar||l.cekT>0)return;l.cekT=.35+Math.max(0,S.yolCd||0);S.yolCd=l.cekT+6;if(l.cekT>1)return de(l,sec(['Yer bulayım, çekileceğim','Dur, kenar müsait değil']),1.8);de(l,sec(cocuk?['Buyur geç!','Tabii, geç bakalım!']:['Buyur abi, geç!','Tamam, çekildim!','Acelen var belli, geç!','Kornayı duydum, geç hadi!']),1.8)}
 function selektor(){if(!oyun||S.sk>0||(S.oto&&S.t<S.selT))return;S.sk=.45;S.ac=1.6;cal('selek');const l=onde();if(S.oto)return selekUc(l);if(S.len&&gikSelek(l))return;if(!l||l.y-l.u/2-S.y>420)return bilgi('Selektör! Önün boş');
 if(l.asabi===undefined)l.asabi=sans('sinir');
 if(l.asabi&&l.rol!=='amca'&&l.rol!=='fil'){if(!l.kizgin){l.kizgin=1;l.p+=15;l.v=(l.v||HIZ)-10;if(!S.oto)l.gicik=(l.gicik||0)+1.7}return de(l,sec(INAT(l)),2)}
@@ -363,7 +365,7 @@ if(l.rol==='amca'){l.bek=(l.bek||0)+(l.inatci?.7:9);de(l,sec(['Selektör yapma, 
 else if(l.rol==='dalgin'){if(l.h){l.bek=9;de(l,'Tamam tamam, çekiliyorum')}}
 else if(l.rol==='fil'){l.gaz=2;de(l,'Tamam be, basıyorum!')}
 else if(l.gc){if(!l.kizdi){l.kizdi=1;l.gicik+=.5;l.p=45}de(l,'Sen bana selektör mü yaptın?')}
-else if(l.tip==='kamyon')de(l,sec(['Işığın güzelmiş','Yak yak, akün bitsin']));else de(l,sec(['Sağdayım zaten, nereye çekileyim?','Ne yakıyorsun kardeşim?']))}
+else yolIste(l)}
 function sinyal(){if(!oyun)return;S.sin=S.sin>0?0:4;cal('tik');$('sinyal').classList.toggle('yan',S.sin>0)}
 const SINYOK=['Sinyal versene!','Sinyal kolu süs mü?','Nereye gittiğini ben mi bileyim?','Sinyal bedava, çekinme!','Bir tık, bir tık yeter!','Falcı mıyım ben?'],SINYOK_C=['Sinyal vermeyi unuttun!','Tık tık, sinyal!','Nereye gidiyorsun?'],SINVAR=['Sinyal verdi, gözlerim doldu!','Helal, sinyal vereni gördüm!','Bunu çocuklarıma anlatacağım!'];
 const MYALAN=['Sen bizim için çok değerlisin','Biz burada bir aileyiz','Zammı gelecek çeyrekte konuşalım','Beş dakikan var mı? Uzun sürmez','Kapım sana her zaman açık','Terfi listesinde ilk sıradasın','Acil değil ama bugün bitsin','Bunu senden başkası yapamaz','Bu sene zor, seneye kesin','Cumartesi yarım saat uğrasan yeter','Fikrin güzel, yukarıya ben sunarım','Seni korumak için söylemedim','Maaş önemli değil, deneyim kazanıyorsun','Herkes mutlu, bir tek sen soruyorsun','İznini kullan tabii, telefonun açık olsun','Bu iş sana görünürlük katacak','Eleman alacağız, biraz dayan','Ben de senin gibi başladım'],UNVAN=['Müdür','Bölge Müdürü','İK Müdürü','Genel Müdür Yrd.','Takım Lideri'];
@@ -408,13 +410,13 @@ const k=S.oto&&S.sag.find(a=>a.at>0&&a.h===0&&a.y>S.y&&a.y-S.y<330);
 if(k){k.at=-1;de(k,'Tamam tamam, geç!');S.puan+=15;return bilgi('Yol vermedin! +15')}
 const l=onde();if(S.len&&gikKorna(l))return;if(!l||l.y-l.u/2-S.y>420)return bilgi('Düüüt!');
 if(l.rol==='amca')de(l,sec(['Kulağım zaten duymuyor','Düğün mü var evladım?']));else if(l.rol==='fil'){l.gaz=2;de(l,'Tamam be, basıyorum!')}else if(l.rol==='dalgin'&&l.h&&!l.kizgin){l.bek=9;de(l,'Aa, uyuyakalmışım!')}
-else if(!S.oto&&l.tip==='kamyon'){if(l.cevap)return de(l,'Bir kere söyledim!');l.cevap=1;de(l,sans('cevap')?(firsat(l,1.4)?'Yol boş, geç hadi!':'Bekle, gelen var!'):'Basma, uykum var',1.3)}
-else de(l,sec(['Ne basıyorsun?','Kornan güzelmiş, kaça aldın?']))}
+else if(!S.oto&&l.tip==='kamyon'){if(l.cevap){l.asabi??=sans('sinir');return l.asabi?de(l,'Bir kere söyledim!'):yolIste(l)}l.cevap=1;de(l,sans('cevap')?(firsat(l,1.4)?'Yol boş, geç hadi!':'Bekle, gelen var!'):'Basma, uykum var',1.3)}
+else{l.asabi??=sans('sinir');if(l.asabi||l.gc){if(!l.kizgin){l.kizgin=1;l.p+=15}de(l,sec(['İnadına çekilmiyorum!','Kornan güzelmiş, kaça aldın?','Bas bas, pilin bitsin']))}else yolIste(l)}}
 function firsat(l,pay=1.12){const ar=GARAJ[S.ar];let i=S.sag.indexOf(l),son=l;while(S.sag[i+1]&&S.sag[i+1].y-S.sag[i+1].u/2-son.y-son.u/2<100)son=S.sag[++i];
 const yol=son.y+son.u/2+36-S.y,f=Math.max(20,ar.hiz*par('hiz')/100-HIZ),t1=f/ar.gaz,h=t1*f/2,t=(yol>h?t1+(yol-h)/f:Math.sqrt(2*yol/ar.gaz))+.04+1/gecis(),uzak=HIZ*t+yol+KARSI*t;
 S.gerek=uzak;return!S.kar.some(a=>a.y+a.u/2>S.y-40&&a.y-a.u/2-S.y-36<uzak*pay)}
 function adim(dt){if(S.goz){S.goz.t-=dt;if(S.goz.t<=0){S.goz=null;S.yavas=.45}else dt*=.03}else gozBak();mudurBak();if(S.yavas>0){S.yavas-=dt;dt*=.4}
-S.t+=dt;S.mt-=dt;S.gunT-=dt;S.sk-=dt;S.kk-=dt;S.koruma-=dt;S.sars-=dt;for(const u of S.ucan)u.t+=dt;S.ucan=S.ucan.filter(u=>u.t<1);
+S.t+=dt;S.mt-=dt;S.gunT-=dt;S.sk-=dt;S.kk-=dt;S.yolCd=(S.yolCd||0)-dt;S.koruma-=dt;S.sars-=dt;for(const u of S.ucan)u.t+=dt;S.ucan=S.ucan.filter(u=>u.t<1);
 if(S.oto)return adimUc(dt);
 if(S.len){if((S.gikT-=dt)<=0)gikGel();if(sikistir(dt))return}const nb=Math.floor(S.y/BOLGE);if(nb>S.b){S.b=nb;S.puan+=50;const yari=S.len&&(S.yari||0)<(yer(S.etap)>8?2:1)&&ilerle()>(yer(S.etap)>8?[.3,.62]:[.45])[S.yari||0],h=S.hak<3&&(S.len?yari:nb%2===0);if(yari)S.yari=(S.yari||0)+1;if(h)S.hak++;bilgi(bolge(S.y).ad+(h?'! +1 kalp':'! +50'));cal('bolge');if(S.len){const q=sec(cocuk?NOT_C:NOT);S.kart={z:q[0]+'. '+q[1]+'.',t:4.5,c:3}}else if((nb-(S.b0||0))%2===0)gunSec()}
 if(S.kart&&(S.kart.t-=dt)<=0)S.kart=null;if(S.len&&S.y-S.a0>=S.len){if(S.say>=S.hedefS)return etapBitti();S.len+=420;S.uz=(S.uz||0)+1;bilgi('Kuyrukta varılmaz, '+(S.hedefS-S.say)+' araç daha solla!');S.mt=2.2;if(S.uz>2){cal('arka');if(--S.hak<=0){S.hak=0;return bitir('bekle')}}}
@@ -426,10 +428,10 @@ if(S.x<.35&&l&&bos<26){const lv=Math.min(HIZ*2,l.gv??HIZ);hedef=lv;S.v=Math.min(
 seritDegisti(dt);
 S.v+=Math.max(-420*dt,Math.min(ar.gaz*(1+kb('vites')/100)*dt,hedef-S.v));
 S.y+=S.v*dt;
-for(let i=0;i<S.sag.length;i++){const a=S.sag[i],on=S.sag[i+1];let h=HIZ;if(a.kos>0){a.kos-=dt;h+=48}if(a.rol==='manyak')h=manyakSur(a,dt);else if(a.gik)h=gikSur(a,dt);else if(a.y<S.y&&S.x<.55&&S.y-a.y-a.u/2-36<16)h=Math.min(h,S.v);a.konus=(a.konus||0)-dt;
+for(let i=0;i<S.sag.length;i++){const a=S.sag[i],on=S.sag[i+1];let h=HIZ;if(a.kos>0){a.kos-=dt;h+=48}if(a.rol==='manyak')h=manyakSur(a,dt);else if(a.gik)h=gikSur(a,dt);else if(a.kenar){a.x=Math.max(-.75,(a.x||0)-dt*1.7);h=62}else if(a.y<S.y&&S.x<.55&&S.y-a.y-a.u/2-36<16)h=Math.min(h,S.v);a.konus=(a.konus||0)-dt;if(a.cekT>0&&(a.cekT-=dt)<=0&&a.rol!=='manyak'){a.kenar=1;a.gicik=0;if(a.konus<.6)de(a,'Buyur geç!',1.3)}
 a.gaza=a.gicik>0&&S.x>.45&&a.y>S.y-70&&a.y-S.y<190&&!(on&&on.y-on.u/2-a.y-a.u/2<24);
 if(a.gaza){a.gicik-=dt;h=205;if(!a.dedi){a.dedi=1;cal('arka')}}if(S.len&&!a.faz&&on&&(on.x||0)>-.4&&on.y-on.u/2-a.y-a.u/2<(a.yapisik||on.yapisik?30:16))h=Math.min(h,on.gv??HIZ);if(S.len&&!a.faz&&a.y<S.y&&S.x<.55&&(a.x||0)>-.4&&S.y-a.y-a.u/2-36<18)h=Math.min(h,S.v);if(a.rol!=='manyak')a.gv=h;a.y+=h*dt;
-if(!a.gecti&&a.faz!=='gel'&&a.y+a.u/2<S.y-36){a.gecti=1;S.seri=S.x>.5?S.seri+1:1;const k=Math.min(4,S.seri);S.puan+=a.p*k;S.say++;S.sabir=1;cal(a.soz===yazilar()[0]?'vik':'gec',k);bilgi((a.soz===yazilar()[0]?'Vık vık! ':a.yalan?'İstifa! ':a.gik?GIK[a.gik].ad+' geçildi! ':a.kizgin?(a.isim||'Sinirli')+' çıldırdı! ':a.rol==='manyak'?'Manyağı geçtin! ':a.gc?'Gıcık '+a.isim+' geçildi! ':a.isim?a.isim+' geçildi! ':'')+'+'+a.p*k+(k>1?'  Seri x'+k:''))}}
+if(!a.gecti&&a.faz!=='gel'&&a.y+a.u/2<S.y-36){a.gecti=1;S.sabir=1;if(a.kenar&&!a.gik){S.puan+=5;cal('gec',1);bilgi(S.yolB?'Yol verdi! +5':'Yol verdi! +5, sollama sayılmaz');S.yolB=1;continue}S.seri=S.x>.5?S.seri+1:1;const k=Math.min(4,S.seri);S.puan+=a.p*k;S.say++;cal(a.soz===yazilar()[0]?'vik':'gec',k);bilgi((a.soz===yazilar()[0]?'Vık vık! ':a.yalan?'İstifa! ':a.gik?GIK[a.gik].ad+' geçildi! ':a.kizgin?(a.isim||'Sinirli')+' çıldırdı! ':a.rol==='manyak'?'Manyağı geçtin! ':a.gc?'Gıcık '+a.isim+' geçildi! ':a.isim?a.isim+' geçildi! ':'')+'+'+a.p*k+(k>1?'  Seri x'+k:''))}}
 for(const a of S.kar){a.kis=(a.kis||0)-dt;a.y-=KARSI*(a.kis>0?1-kb('far')/100:1)*dt}
 const carp=a=>Math.abs(a.y-S.y)<(a.u+72)/2-6;
 if(S.x<=0)S.seri=0;let c;
